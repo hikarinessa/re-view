@@ -159,7 +159,7 @@ export default function App() {
             className="primary"
             onClick={() => download(`${baseName(fileName)}.second-pass.md`, secondPassExport(doc))}
           >
-            Export second pass
+            Export annotated
           </button>
           <span className="divider" />
           <button
