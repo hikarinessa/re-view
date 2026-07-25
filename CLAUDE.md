@@ -15,7 +15,7 @@ A standalone webapp for reviewing LLM-suggested edits on markdown documents: imp
 
 ## Current Status
 
-- **Phase:** Phases 1–3 done (0.3.0). Companion skill `/annotate-md` lives in `~/.claude/skills/annotate-md/`. Live site: https://hikarinessa.github.io/re-view/ (auto-deploys on push to main). Next work comes from the DEVPLAN backlog.
+- **Phase:** Phases 1–3 done (0.3.0). Companion skill `/annotate` lives in `~/.claude/skills/annotate/`. Live site: https://hikarinessa.github.io/re-view/ (auto-deploys on push to main). Next work comes from the DEVPLAN backlog.
 - **Version:** 0.3.0
 
 ## Project Structure

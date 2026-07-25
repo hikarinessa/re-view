@@ -6,7 +6,7 @@ Immediate tasks and side tasks that don't yet have a home. Promote items to `DEV
 
 ## Now
 
-- [ ] Run `/annotate-md` on a real document of Luz's and review it end to end — first true field test
+- [ ] Run `/annotate` on a real document of Luz's and review it end to end — first true field test
 
 ## Soon
 

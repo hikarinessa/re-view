@@ -79,7 +79,7 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 - Attach a note to a rejection (feeds the second-pass export)
 
 3.2 **Companion Claude Code skill** — done
-- `/annotate-md <file> [focus]` in `~/.claude/skills/annotate-md/` emits round-trip-safe CriticMarkup with `@llm` tags, writes `<base>.annotated.md`, honors second-pass rejections/replies
+- `/annotate <file> [focus]` in `~/.claude/skills/annotate/` emits round-trip-safe CriticMarkup with `@llm` tags, writes `<base>.annotated.md`, honors second-pass rejections/replies
 
 3.3 **Polish** — done
 - Progress indicator in header; keyboard review (j/k/a/x/u/Esc); localStorage crash guard with Resume/Discard

@@ -19,7 +19,7 @@ Phases 1–3 complete: the two-pass review loop works end to end.
 - Keyboard review: `j`/`k` navigate, `a` accept, `x` reject/dismiss, `u` undo, `Esc` deselect
 - Crash guard: in-progress review mirrored to localStorage with Resume/Discard on the import screen
 - Edge-case corpus sample (`retro-notes.annotated.md`): adjacent edits, multi-line deletion across a heading, annotation at offset 0, untagged comments
-- Companion skill `/annotate-md` (in `~/.claude/skills/`) that emits round-trip-safe annotations
+- Companion skill `/annotate` (in `~/.claude/skills/`) that emits round-trip-safe annotations
 
 ### Changed
 - Sidebar cards stack in document order in their own scroll column (previously absolutely positioned level with anchors)
