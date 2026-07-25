@@ -8,9 +8,9 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 
 | Phase | Version | Status |
 |-------|---------|--------|
-| Phase 1 (Round-trip core) | 0.1.0 | in progress — code + tests done, real-document corpus outstanding |
-| Phase 2 (Review UI) | 0.2.0 | built — import, three views, accept/reject with notes, bulk actions, both exports |
-| Phase 3 (User layer + companion skill) | 0.3.0 | not started |
+| Phase 1 (Round-trip core) | 0.1.0 | done |
+| Phase 2 (Review UI) | 0.2.0 | done |
+| Phase 3 (User layer + companion skill) | 0.3.0 | done |
 
 ---
 
@@ -78,12 +78,11 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 - Reply to any comment; replies export as adjacent `@user` comments and footnote suffixes
 - Attach a note to a rejection (feeds the second-pass export)
 
-3.2 **Companion Claude Code skill**
-- Skill that takes an MD + review instructions and emits CriticMarkup with `@llm` tags
-- Lives in `~/.claude/skills/`, documented here
+3.2 **Companion Claude Code skill** — done
+- `/annotate-md <file> [focus]` in `~/.claude/skills/annotate-md/` emits round-trip-safe CriticMarkup with `@llm` tags, writes `<base>.annotated.md`, honors second-pass rejections/replies
 
-3.3 **Polish**
-- Suggestion counts / progress indicator, keyboard navigation between suggestions
+3.3 **Polish** — done
+- Progress indicator in header; keyboard review (j/k/a/x/u/Esc); localStorage crash guard with Resume/Discard
 
 ### Done when
 
@@ -93,7 +92,9 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 
 ## Backlog (unscheduled)
 
-- `localStorage` crash guard for in-progress reviews
-- Rich markdown rendering in the Corrections view (if Phase 2 ships with raw-text rendering)
+- Rich markdown rendering in the Corrections view (currently raw text with decorations)
 - Side-by-side Before/After split view
 - Multi-round history (seeing pass-1 decisions while reviewing pass 2)
+- Pair an edit with its adjacent explanatory comment so one decision resolves both
+- Whitespace tidy on export around rejected additions
+- Caret-based insertion (Insert-after currently anchors to a selection's end)

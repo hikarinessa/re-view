@@ -15,8 +15,8 @@ A standalone webapp for reviewing LLM-suggested edits on markdown documents: imp
 
 ## Current Status
 
-- **Phase:** Phase 2 built; Phase 3.1 (user annotations) done — selection menu creates @user edits/comments, replies on comments. Open: real-document corpus for Phase 1's done-criterion; companion skill (3.2); polish (3.3)
-- **Version:** 0.0.1
+- **Phase:** Phases 1–3 done (0.3.0). Companion skill `/annotate-md` lives in `~/.claude/skills/annotate-md/`. Live site: https://hikarinessa.github.io/re-view/ (auto-deploys on push to main). Next work comes from the DEVPLAN backlog.
+- **Version:** 0.3.0
 
 ## Project Structure
 

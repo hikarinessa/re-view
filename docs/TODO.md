@@ -6,17 +6,15 @@ Immediate tasks and side tasks that don't yet have a home. Promote items to `DEV
 
 ## Now
 
-- [ ] Start Phase 1: Vite + React + TS scaffold with Vitest (DEVPLAN 1.1)
-- [ ] Collect 2–3 real annotated MD samples to seed the parser test corpus
+- [ ] Run `/annotate-md` on a real document of Luz's and review it end to end — first true field test
 
 ## Soon
 
-- [ ] Decide state library (context vs Zustand) once store shape is real
-- [ ] Sketch the Corrections view layout (margin comments vs inline popovers)
+- [ ] Pick the next backlog item after the field test surfaces friction
 
 ## Maybe
 
-- [ ] Look at existing CriticMarkup JS parsers for reference before writing ours
+- [ ] Rich markdown rendering in Corrections view
 
 ---
 
@@ -24,4 +22,4 @@ Immediate tasks and side tasks that don't yet have a home. Promote items to `DEV
 
 <Move completed items here briefly before deleting, so a wrap-up agent can spot what to log to CHANGELOG.>
 
-- 2026-07-25 — Scaffolded project docs; settled core design (immutable source + suggestion layer, CriticMarkup interchange, two exports)
+- 2026-07-25 — Phases 1–3 complete, 0.3.0 (see CHANGELOG); site live on GitHub Pages
