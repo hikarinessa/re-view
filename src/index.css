@@ -1,0 +1,384 @@
+:root {
+  --paper: #f4f2ee;
+  --sheet: #ffffff;
+  --ink: #2a2622;
+  --muted: #8b8478;
+  --line: #e3ded6;
+  --accent: #3d5a80;
+  --del: #b42318;
+  --del-bg: #fbe9e7;
+  --add: #1a7f4b;
+  --add-bg: #e3f4ea;
+  --com: #8a5a00;
+  --com-bg: #fdf2d0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+button.secondary {
+  margin-top: 20px;
+}
+
+/* ---------- import screen ---------- */
+
+.import-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.dropzone {
+  background: var(--sheet);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  padding: 56px 64px;
+  text-align: center;
+  max-width: 560px;
+}
+.dropzone.dragging {
+  border-color: var(--accent);
+  background: #f6f9fc;
+}
+.dropzone h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.dropzone .tagline {
+  color: var(--muted);
+  margin-top: 0;
+}
+.dropzone .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dropzone code {
+  background: var(--paper);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* ---------- header ---------- */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 20px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.brand .file {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 3px;
+}
+.tabs button {
+  border: none;
+  background: none;
+  padding: 4px 14px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.tabs button.active {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.toolbar {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar .progress {
+  color: var(--muted);
+  font-size: 13px;
+  margin-right: 4px;
+}
+.toolbar .divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+
+/* ---------- warnings ---------- */
+
+.warnings {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff7e0;
+  border-bottom: 1px solid #eadfb8;
+  color: #7a5b00;
+  padding: 8px 20px;
+  font-size: 13px;
+}
+.warnings p {
+  margin: 2px 0;
+}
+.warnings button {
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* ---------- document views ---------- */
+
+main {
+  padding: 32px 20px 120px;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(60, 50, 30, 0.06);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 56px;
+}
+.prose {
+  margin: 0;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 16px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* corrections layout: sheet + margin column */
+
+.corrections {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-right: 340px;
+}
+.corrections .sheet {
+  margin: 0;
+}
+.corrections .margin {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 320px;
+  min-height: 100%;
+}
+
+/* ---------- annotations in text ---------- */
+
+.anno {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: box-shadow 0.15s;
+}
+.anno.selected {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.anno del,
+del.anno {
+  color: var(--del);
+  background: var(--del-bg);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.anno ins,
+ins.anno {
+  color: var(--add);
+  background: var(--add-bg);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--add);
+}
+mark.anno {
+  background: var(--com-bg);
+  color: inherit;
+  border-bottom: 1.5px dotted var(--com);
+}
+sup.anno {
+  color: var(--com);
+  font-size: 11px;
+  padding: 0 2px;
+}
+
+/* decided edits fade back; the After view carries the result */
+.anno.status-accepted,
+.anno.status-rejected {
+  opacity: 0.45;
+}
+.anno.status-rejected del,
+del.anno.status-rejected {
+  text-decoration: none;
+  border-bottom: 1px dashed var(--del);
+  background: transparent;
+}
+.anno.status-rejected ins,
+ins.anno.status-rejected {
+  text-decoration: line-through;
+  border-bottom: none;
+  background: transparent;
+}
+
+/* ---------- margin cards ---------- */
+
+.card {
+  position: absolute;
+  right: 0;
+  width: 320px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 0 1px 4px rgba(60, 50, 30, 0.07);
+  transition: top 0.15s ease-out;
+  font-size: 13px;
+}
+.card.type-deletion {
+  border-left-color: var(--del);
+}
+.card.type-addition,
+.card.type-substitution {
+  border-left-color: var(--add);
+}
+.card.type-comment {
+  border-left-color: var(--com);
+}
+.card.selected {
+  box-shadow: 0 0 0 2px var(--accent);
+  z-index: 5;
+}
+.card.status-accepted,
+.card.status-rejected {
+  opacity: 0.75;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.card-body {
+  max-height: 5.6em;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.card-body del {
+  color: var(--del);
+}
+.card-body ins {
+  color: var(--add);
+  text-decoration: none;
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+.card-actions button {
+  padding: 2px 9px;
+  font-size: 12px;
+}
+.card-actions .accept {
+  color: var(--add);
+  border-color: var(--add);
+}
+.card-actions .reject {
+  color: var(--del);
+  border-color: var(--del);
+}
+.card-actions .undo {
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  font-size: 12px;
+}
+.chip {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.chip.accepted {
+  background: var(--add-bg);
+  color: var(--add);
+}
+.chip.rejected {
+  background: var(--del-bg);
+  color: var(--del);
+}
+.card .note {
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 7px;
+  resize: vertical;
+}
