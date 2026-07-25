@@ -403,8 +403,6 @@ ins.anno.status-rejected {
   margin-bottom: 4px;
 }
 .card-body {
-  max-height: 5.6em;
-  overflow: hidden;
   overflow-wrap: break-word;
 }
 .card-body del {
