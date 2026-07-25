@@ -315,7 +315,8 @@ del.anno {
   color: var(--del);
   background: var(--del-bg);
   text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(180, 35, 24, 0.3);
 }
 .anno ins,
 ins.anno {
@@ -349,6 +350,7 @@ del.anno.status-rejected {
 .anno.status-rejected ins,
 ins.anno.status-rejected {
   text-decoration: line-through;
+  text-decoration-color: rgba(26, 127, 75, 0.35);
   border-bottom: none;
   background: transparent;
 }
@@ -407,6 +409,8 @@ ins.anno.status-rejected {
 }
 .card-body del {
   color: var(--del);
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(180, 35, 24, 0.3);
 }
 .card-body ins {
   color: var(--add);
