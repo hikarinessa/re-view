@@ -209,19 +209,25 @@ main {
 
 .layout {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
   max-width: 1120px;
   margin: 0 auto;
-  padding-right: 340px;
 }
 .layout .sheet {
   margin: 0;
+  width: 100%;
 }
 .layout .margin {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 320px;
-  min-height: 100%;
+  flex: 0 0 320px;
+  position: sticky;
+  top: 64px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 24px;
+  scrollbar-width: thin;
 }
 
 /* ---------- selection menu ---------- */
@@ -337,17 +343,15 @@ ins.anno.status-rejected {
 /* ---------- margin cards ---------- */
 
 .card {
-  position: absolute;
-  right: 0;
-  width: 320px;
   background: var(--sheet);
   border: 1px solid var(--line);
   border-left: 3px solid var(--muted);
   border-radius: 8px;
   padding: 8px 10px;
+  margin-bottom: 10px;
   box-shadow: 0 1px 4px rgba(60, 50, 30, 0.07);
-  transition: top 0.15s ease-out;
   font-size: 13px;
+  cursor: pointer;
 }
 .card.type-deletion {
   border-left-color: var(--del);

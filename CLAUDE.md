@@ -30,7 +30,7 @@ src/
     *.test.ts            round-trip identity, offsets, exports, segmentation, samples corpus
   components/
     ImportScreen.tsx     dropzone + file picker + bundled sample loader
-    CorrectionsView.tsx  decorated text + measured margin cards with accept/reject (~200 lines)
+    CorrectionsView.tsx  decorated text + sticky scrollable card sidebar, selection-synced (~330 lines)
     PlainView.tsx        Before/After as plain text
   App.tsx                state owner (Loaded = fileName/doc/warnings), header, exports
   index.css              full styling; paper/sheet layout, annotation + card colors

@@ -86,7 +86,6 @@ function Card({
   onStatus,
   onNote,
   onReply,
-  top,
 }: {
   s: Suggestion
   source: string
@@ -95,7 +94,6 @@ function Card({
   onStatus: (status: SuggestionStatus) => void
   onNote: (note: string) => void
   onReply: (reply: string) => void
-  top: number
 }) {
   const [replying, setReplying] = useState(false)
   const orig = source.slice(s.range.from, s.range.to)
@@ -104,7 +102,6 @@ function Card({
     <div
       data-card={s.id}
       className={`card type-${s.type} status-${s.status} ${selected ? 'selected' : ''}`}
-      style={{ top }}
       onClick={onSelect}
     >
       <div className="card-head">
@@ -191,43 +188,28 @@ export default function CorrectionsView({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
-  const [tops, setTops] = useState<Record<string, number>>({})
-  const [resizeTick, setResizeTick] = useState(0)
   const [menu, setMenu] = useState<Menu | null>(null)
 
   const ordered = [...doc.suggestions].sort(
     (a, b) => a.range.from - b.range.from || a.range.to - b.range.to,
   )
 
+  // Keep the selected card visible in the sidebar, whatever triggered the selection.
   useLayoutEffect(() => {
-    const onResize = () => setResizeTick((t) => t + 1)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
+    if (!selected) return
+    containerRef.current
+      ?.querySelector(`[data-card="${selected}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [selected])
 
-  // Align each card with its anchor, pushing down to avoid overlap.
-  useLayoutEffect(() => {
-    const c = containerRef.current
-    if (!c) return
-    const cTop = c.getBoundingClientRect().top
-    const next: Record<string, number> = {}
-    let prevBottom = 0
-    for (const s of ordered) {
-      const anchor = c.querySelector(`[data-anchor="${s.id}"]`)
-      const card = c.querySelector(`[data-card="${s.id}"]`)
-      if (!anchor || !card) continue
-      const want = anchor.getBoundingClientRect().top - cTop
-      const top = Math.max(want, prevBottom)
-      next[s.id] = top
-      prevBottom = top + card.getBoundingClientRect().height + 10
+  const selectFromCard = (id: string) => {
+    if (id !== selected) {
+      containerRef.current
+        ?.querySelector(`[data-anchor="${id}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
-    setTops((prev) => {
-      const same =
-        Object.keys(next).length === Object.keys(prev).length &&
-        Object.entries(next).every(([k, v]) => prev[k] === v)
-      return same ? prev : next
-    })
-  }, [doc, selected, resizeTick, ordered])
+    onSelect(id)
+  }
 
   /** Map a DOM selection endpoint to a source offset via data-from / data-ins-at. */
   const offsetOf = (node: Node, off: number): number | null => {
@@ -381,11 +363,10 @@ export default function CorrectionsView({
             s={s}
             source={doc.source}
             selected={selected === s.id}
-            onSelect={() => onSelect(s.id)}
+            onSelect={() => selectFromCard(s.id)}
             onStatus={(status) => onStatus(s.id, status)}
             onNote={(note) => onNote(s.id, note)}
             onReply={(reply) => onReply(s.id, reply)}
-            top={tops[s.id] ?? 0}
           />
         ))}
       </div>
