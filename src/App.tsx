@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CorrectionsView from './components/CorrectionsView'
 import ImportScreen from './components/ImportScreen'
 import PlainView from './components/PlainView'
@@ -27,11 +27,36 @@ function baseName(fileName: string) {
   return fileName.replace(/\.annotated(?=\.md$)/, '').replace(/\.(md|markdown|txt)$/, '')
 }
 
+const SESSION_KEY = 're-view.session'
+
+function readSavedSession(): Loaded | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const saved = JSON.parse(raw) as Loaded
+    if (typeof saved?.doc?.source !== 'string' || !Array.isArray(saved?.doc?.suggestions)) return null
+    return saved
+  } catch {
+    return null
+  }
+}
+
 export default function App() {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [saved, setSaved] = useState<Loaded | null>(readSavedSession)
   const [view, setView] = useState<View>('corrections')
   const [selected, setSelected] = useState<string | null>(null)
   const [warningsOpen, setWarningsOpen] = useState(true)
+
+  // Crash guard: mirror the in-progress review so a reload or accidental close is recoverable.
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(loaded))
+    } catch {
+      // storage full or unavailable — the app still works, just without resume
+    }
+  }, [loaded])
 
   if (!loaded) {
     return (
@@ -42,6 +67,18 @@ export default function App() {
           setView('corrections')
           setSelected(null)
           setWarningsOpen(true)
+        }}
+        resume={
+          saved && {
+            fileName: saved.fileName,
+            decided: saved.doc.suggestions.filter((s) => s.status !== 'pending').length,
+            total: saved.doc.suggestions.length,
+          }
+        }
+        onResume={() => saved && setLoaded(saved)}
+        onDiscard={() => {
+          localStorage.removeItem(SESSION_KEY)
+          setSaved(null)
         }}
       />
     )
@@ -125,7 +162,14 @@ export default function App() {
             Export second pass
           </button>
           <span className="divider" />
-          <button onClick={() => setLoaded(null)}>Close</button>
+          <button
+            onClick={() => {
+              setSaved(loaded)
+              setLoaded(null)
+            }}
+          >
+            Close
+          </button>
         </div>
       </header>
 

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { segments } from '../critic/segment'
 import type { ReviewDoc, Suggestion, SuggestionStatus } from '../types'
 
@@ -211,6 +211,43 @@ export default function CorrectionsView({
     onSelect(id)
   }
 
+  // Keyboard review: j/k walk suggestions, a/x/u decide, Escape deselects.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') {
+        onSelect(null)
+        setMenu(null)
+        return
+      }
+      if (!['j', 'k', 'a', 'x', 'u'].includes(e.key)) return
+      e.preventDefault()
+      const idx = ordered.findIndex((s) => s.id === selected)
+      if (e.key === 'j' || e.key === 'k') {
+        const next =
+          idx === -1
+            ? e.key === 'j'
+              ? 0
+              : ordered.length - 1
+            : e.key === 'j'
+              ? Math.min(idx + 1, ordered.length - 1)
+              : Math.max(idx - 1, 0)
+        const target = ordered[next]
+        if (target && target.id !== selected) selectFromCard(target.id)
+        return
+      }
+      const cur = idx >= 0 ? ordered[idx] : null
+      if (!cur) return
+      if (e.key === 'u') onStatus(cur.id, 'pending')
+      else if (e.key === 'a' && cur.type !== 'comment') onStatus(cur.id, 'accepted')
+      else if (e.key === 'x') onStatus(cur.id, 'rejected')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   /** Map a DOM selection endpoint to a source offset via data-from / data-ins-at. */
   const offsetOf = (node: Node, off: number): number | null => {
     let el: Element | null =
@@ -357,6 +394,7 @@ export default function CorrectionsView({
         </div>
       )}
       <div className="margin">
+        <div className="kbd-hint">j/k navigate · a accept · x reject/dismiss · u undo</div>
         {ordered.map((s) => (
           <Card
             key={s.id}

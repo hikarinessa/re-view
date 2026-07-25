@@ -3,9 +3,12 @@ import sampleRaw from '../../samples/shader-cleanup.annotated.md?raw'
 
 interface Props {
   onImport: (fileName: string, text: string) => void
+  resume?: { fileName: string; decided: number; total: number } | null
+  onResume?: () => void
+  onDiscard?: () => void
 }
 
-export default function ImportScreen({ onImport }: Props) {
+export default function ImportScreen({ onImport, resume, onResume, onDiscard }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -46,6 +49,18 @@ export default function ImportScreen({ onImport }: Props) {
         <button className="secondary" onClick={() => onImport('shader-cleanup.annotated.md', sampleRaw)}>
           Load the sample document
         </button>
+        {resume && (
+          <div className="resume">
+            <p>
+              In progress: <strong>{resume.fileName}</strong> — {resume.decided}/{resume.total}{' '}
+              decided
+            </p>
+            <button className="primary" onClick={onResume}>
+              Resume
+            </button>
+            <button onClick={onDiscard}>Discard</button>
+          </div>
+        )}
         <input
           ref={inputRef}
           type="file"

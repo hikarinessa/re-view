@@ -56,6 +56,19 @@ button.link {
 button.secondary {
   margin-top: 20px;
 }
+.resume {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.resume p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.resume button {
+  margin: 0 4px;
+}
 
 /* ---------- import screen ---------- */
 
@@ -341,6 +354,14 @@ ins.anno.status-rejected {
 }
 
 /* ---------- margin cards ---------- */
+
+.kbd-hint {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+  text-align: right;
+}
 
 .card {
   background: var(--sheet);
