@@ -15,20 +15,26 @@ A standalone webapp for reviewing LLM-suggested edits on markdown documents: imp
 
 ## Current Status
 
-- **Phase:** Phase 1 (round-trip core) — parser + both exporters implemented and tested; validation against a corpus of real annotated documents still open
+- **Phase:** Phase 2 (review UI) built — import, three views, accept/reject with rejection notes, bulk actions, both exports. Open: real-document corpus for Phase 1's done-criterion; Phase 3 (user annotations in-app + companion skill)
 - **Version:** 0.0.1
 
 ## Project Structure
 
 ```
 src/
-  types.ts             Suggestion / ReviewDoc / ParseResult types (~40 lines)
+  types.ts               Suggestion / ReviewDoc / ParseResult types (~40 lines)
   critic/
-    parse.ts           CriticMarkup → source + suggestions[] (~90 lines)
-    export.ts          cleanExport + secondPassExport via splice-op renderer (~140 lines)
-    parse.test.ts      token extraction, offsets, warnings
-    export.test.ts     round-trip identity, both export flavors
-  App.tsx, main.tsx    placeholder shell until Phase 2
+    parse.ts             CriticMarkup → source + suggestions[] (~90 lines)
+    export.ts            cleanExport + secondPassExport via splice-op renderer (~140 lines)
+    segment.ts           source → ordered render segments for the views (~35 lines)
+    *.test.ts            round-trip identity, offsets, exports, segmentation, samples corpus
+  components/
+    ImportScreen.tsx     dropzone + file picker + bundled sample loader
+    CorrectionsView.tsx  decorated text + measured margin cards with accept/reject (~200 lines)
+    PlainView.tsx        Before/After as plain text
+  App.tsx                state owner (Loaded = fileName/doc/warnings), header, exports
+  index.css              full styling; paper/sheet layout, annotation + card colors
+samples/                 *.annotated.md auto-tested for lossless round-trip
 ```
 
 ## Architecture Essentials

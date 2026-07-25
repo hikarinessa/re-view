@@ -9,7 +9,7 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 | Phase | Version | Status |
 |-------|---------|--------|
 | Phase 1 (Round-trip core) | 0.1.0 | in progress — code + tests done, real-document corpus outstanding |
-| Phase 2 (Review UI) | 0.2.0 | not started |
+| Phase 2 (Review UI) | 0.2.0 | built — import, three views, accept/reject with notes, bulk actions, both exports |
 | Phase 3 (User layer + companion skill) | 0.3.0 | not started |
 
 ---

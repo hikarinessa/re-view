@@ -100,8 +100,7 @@ Persistence: none. State lives in memory; optionally mirrored to `localStorage` 
 
 ## 7. Open Architectural Questions
 
-- State library: React context vs Zustand (decide when the store's shape is real).
-- Whether the Corrections view renders markdown (rich) or shows raw source with decorations — rich is the goal, raw may be the Phase 1 stepping stone.
+- Whether the Corrections view renders markdown (rich) or shows raw source with decorations — rich is the goal, raw is the current implementation.
 - `localStorage` crash guard: worth it, or does it create stale-state confusion?
 
 ---
@@ -113,3 +112,5 @@ Persistence: none. State lives in memory; optionally mirrored to `localStorage` 
 - **2026-07-25 — Two export targets (clean + second-pass)**: the second-pass export preserves rejections and user notes so the LLM sees why suggestions failed. Tradeoff: serializer must handle partial application.
 - **2026-07-25 — Standard markdown footnotes (`[^1]`)** for comments in the clean export: renders natively in most viewers.
 - **2026-07-25 — Client-only, no LLM connection**: annotation happens upstream in a Claude Code skill; the webapp is purely the human review surface.
+- **2026-07-25 — Plain React state, no store library**: one `Loaded` object in `App` (fileName, doc, warnings) with immutable updates; the doc is small and views derive everything. Revisit only if Phase 3 selection/undo outgrows it.
+- **2026-07-25 — Margin cards positioned by measurement**: cards absolutely positioned; a layout effect aligns each to its anchor's measured top and pushes down to avoid overlap. Tradeoff: one extra render per change, no dependency.
