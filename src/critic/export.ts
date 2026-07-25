@@ -52,6 +52,8 @@ export function cleanExport(doc: ReviewDoc): string {
   comments.forEach((c, i) =>
     ops.push({ pos: c.range.to, end: c.range.to, insert: `[^${i + 1}]` }),
   )
+  const footnote = (c: Suggestion) =>
+    c.reply?.trim() ? `${c.payload} — @user: ${c.reply.trim()}` : c.payload
 
   for (const s of doc.suggestions) {
     if (s.type !== 'comment' && s.status === 'accepted') ops.push(editOp(s))
@@ -62,7 +64,7 @@ export function cleanExport(doc: ReviewDoc): string {
     out =
       out.replace(/\n*$/, '') +
       '\n\n' +
-      comments.map((c, i) => `[^${i + 1}]: ${c.payload}`).join('\n') +
+      comments.map((c, i) => `[^${i + 1}]: ${footnote(c)}`).join('\n') +
       '\n'
   }
   return out
@@ -83,7 +85,8 @@ export function secondPassExport(doc: ReviewDoc): string {
     if (s.type === 'comment') {
       if (s.status === 'rejected') continue
       const tag = s.author ? `@${s.author}: ` : ''
-      const comment = s.payload ? `{>>${tag}${s.payload}<<}` : ''
+      const reply = s.reply?.trim() ? `{>>@user: ${s.reply.trim()}<<}` : ''
+      const comment = (s.payload ? `{>>${tag}${s.payload}<<}` : '') + reply
       if (from === to) {
         if (comment) ops.push({ pos: from, end: from, insert: comment })
       } else {

@@ -204,23 +204,80 @@ main {
   overflow-wrap: break-word;
 }
 
-/* corrections layout: sheet + margin column */
+/* shared layout: sheet pinned left, margin column on the right (corrections only) —
+ * identical sheet position across all three views */
 
-.corrections {
+.layout {
   position: relative;
   max-width: 1120px;
   margin: 0 auto;
   padding-right: 340px;
 }
-.corrections .sheet {
+.layout .sheet {
   margin: 0;
 }
-.corrections .margin {
+.layout .margin {
   position: absolute;
   top: 0;
   right: 0;
   width: 320px;
   min-height: 100%;
+}
+
+/* ---------- selection menu ---------- */
+
+.float-menu {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  display: flex;
+  gap: 2px;
+  background: #2a2622;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+}
+.float-menu button {
+  border: none;
+  background: none;
+  color: #f4f2ee;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.float-menu button:hover {
+  background: #47403a;
+}
+.float-menu.compose {
+  flex-direction: column;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  padding: 8px;
+  width: 260px;
+}
+.float-menu.compose textarea {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 7px;
+  resize: vertical;
+}
+.float-menu.compose .compose-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.float-menu.compose button {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+}
+.float-menu.compose button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 /* ---------- annotations in text ---------- */

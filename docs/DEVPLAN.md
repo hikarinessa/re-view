@@ -73,8 +73,9 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 
 ### Steps
 
-3.1 **User annotations**
-- Select text → add comment / propose edit; tagged `@user` and visually distinct from the LLM layer
+3.1 **User annotations** — done
+- Select text → floating menu: Comment / Delete / Replace / Insert-after; created as `@user`, edits born accepted (toggleable), comments pending so they export as markup
+- Reply to any comment; replies export as adjacent `@user` comments and footnote suffixes
 - Attach a note to a rejection (feeds the second-pass export)
 
 3.2 **Companion Claude Code skill**

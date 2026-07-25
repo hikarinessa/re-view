@@ -59,6 +59,14 @@ describe('cleanExport', () => {
     )
   })
 
+  it('includes a reply in the footnote', () => {
+    const doc = parse('done{>>@llm: check the numbers<<}')
+    doc.suggestions[0].reply = 'checked, they hold'
+    expect(cleanExport(doc)).toBe(
+      'done[^1]\n\n[^1]: check the numbers — @user: checked, they hold\n',
+    )
+  })
+
   it('drops rejected comments and bare highlights', () => {
     const doc = withStatuses(parse('keep {==this==} and{>>drop me<<} go'), { s2: 'rejected' })
     expect(cleanExport(doc)).toBe('keep this and go')
@@ -108,6 +116,28 @@ describe('secondPassExport', () => {
       s1: 'accepted',
     })
     expect(secondPassExport(doc)).toBe('a day, we {~~ship~>release~~} it')
+  })
+
+  it('appends a reply as an adjacent @user comment', () => {
+    const doc = parse('We think {==the metrics==}{>>@llm: which metrics?<<} agree.')
+    doc.suggestions[0].reply = 'the retention ones'
+    expect(secondPassExport(doc)).toBe(
+      'We think {==the metrics==}{>>@llm: which metrics?<<}{>>@user: the retention ones<<} agree.',
+    )
+  })
+
+  it('applies user-created edits silently when accepted', () => {
+    const doc = parse('a bad day')
+    doc.suggestions.push({
+      id: 'u1',
+      range: { from: 2, to: 6 },
+      type: 'deletion',
+      payload: '',
+      author: 'user',
+      status: 'accepted',
+    })
+    expect(secondPassExport(doc)).toBe('a day')
+    expect(cleanExport(doc)).toBe('a day')
   })
 
   it('carries user-authored comments added in the app', () => {

@@ -18,6 +18,8 @@ export interface Suggestion {
   status: SuggestionStatus
   /** User's note on a decision, e.g. why a suggestion was rejected. Feeds the second-pass export. */
   note?: string
+  /** User's reply to a comment. Exports as an adjacent @user comment / footnote suffix. */
+  reply?: string
 }
 
 export interface ReviewDoc {

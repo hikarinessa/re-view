@@ -69,6 +69,20 @@ export default function App() {
       },
     })
 
+  const addSuggestion = (s: Omit<ReviewDoc['suggestions'][number], 'id'>) => {
+    const nums = doc.suggestions
+      .map((x) => /^u(\d+)$/.exec(x.id))
+      .filter((m): m is RegExpExecArray => m !== null)
+      .map((m) => Number(m[1]))
+    setLoaded({
+      ...loaded,
+      doc: {
+        ...doc,
+        suggestions: [...doc.suggestions, { ...s, id: `u${(nums.length ? Math.max(...nums) : 0) + 1}` }],
+      },
+    })
+  }
+
   const edits = doc.suggestions.filter((s) => s.type !== 'comment')
   const decided = edits.filter((s) => s.status !== 'pending')
   const comments = doc.suggestions.length - edits.length
@@ -129,8 +143,16 @@ export default function App() {
       )}
 
       <main>
-        {view === 'before' && <PlainView text={doc.source} />}
-        {view === 'after' && <PlainView text={cleanExport(doc)} />}
+        {view === 'before' && (
+          <div className="layout">
+            <PlainView text={doc.source} />
+          </div>
+        )}
+        {view === 'after' && (
+          <div className="layout">
+            <PlainView text={cleanExport(doc)} />
+          </div>
+        )}
         {view === 'corrections' && (
           <CorrectionsView
             doc={doc}
@@ -138,6 +160,8 @@ export default function App() {
             onSelect={(id) => setSelected(id === selected ? null : id)}
             onStatus={(id, status) => patch(id, { status })}
             onNote={(id, note) => patch(id, { note })}
+            onReply={(id, reply) => patch(id, { reply })}
+            onCreate={addSuggestion}
           />
         )}
       </main>

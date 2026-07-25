@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { segments } from '../critic/segment'
 import type { ReviewDoc, Suggestion, SuggestionStatus } from '../types'
 
@@ -8,6 +8,17 @@ interface Props {
   onSelect: (id: string | null) => void
   onStatus: (id: string, status: SuggestionStatus) => void
   onNote: (id: string, note: string) => void
+  onReply: (id: string, reply: string) => void
+  onCreate: (s: Omit<Suggestion, 'id'>) => void
+}
+
+interface Menu {
+  from: number
+  to: number
+  x: number
+  y: number
+  mode: 'menu' | 'comment' | 'replace' | 'insert'
+  text: string
 }
 
 const KIND_LABEL: Record<Suggestion['type'], string> = {
@@ -17,14 +28,18 @@ const KIND_LABEL: Record<Suggestion['type'], string> = {
   comment: 'comment',
 }
 
+/* Source text carries data-from (absolute offset of its first character); text that
+ * exists only as suggestion payload carries data-ins-at (the offset it maps to). */
 function Anchor({
   s,
   text,
+  start,
   selected,
   onSelect,
 }: {
   s: Suggestion
   text: string
+  start: number
   selected: boolean
   onSelect: () => void
 }) {
@@ -32,21 +47,31 @@ function Anchor({
   const props = { 'data-anchor': s.id, className: cls, onClick: onSelect }
   switch (s.type) {
     case 'deletion':
-      return <del {...props}>{text}</del>
+      return (
+        <del {...props} data-from={start}>
+          {text}
+        </del>
+      )
     case 'substitution':
       return (
         <span {...props}>
-          <del>{text}</del>
-          <ins>{s.payload}</ins>
+          <del data-from={start}>{text}</del>
+          <ins data-ins-at={s.range.to}>{s.payload}</ins>
         </span>
       )
     case 'addition':
-      return <ins {...props}>{s.payload}</ins>
+      return (
+        <ins {...props} data-ins-at={s.range.from}>
+          {s.payload}
+        </ins>
+      )
     case 'comment':
       return text ? (
-        <mark {...props}>{text}</mark>
+        <mark {...props} data-from={start}>
+          {text}
+        </mark>
       ) : (
-        <sup {...props} title="comment">
+        <sup {...props} data-ins-at={s.range.from} title="comment">
           ✦
         </sup>
       )
@@ -60,6 +85,7 @@ function Card({
   onSelect,
   onStatus,
   onNote,
+  onReply,
   top,
 }: {
   s: Suggestion
@@ -68,8 +94,10 @@ function Card({
   onSelect: () => void
   onStatus: (status: SuggestionStatus) => void
   onNote: (note: string) => void
+  onReply: (reply: string) => void
   top: number
 }) {
+  const [replying, setReplying] = useState(false)
   const orig = source.slice(s.range.from, s.range.to)
   const isEdit = s.type !== 'comment'
   return (
@@ -105,15 +133,20 @@ function Card({
           </>
         )}
         {s.status === 'pending' && !isEdit && (
-          <button className="reject" onClick={(e) => (e.stopPropagation(), onStatus('rejected'))}>
-            Dismiss
-          </button>
+          <>
+            <button className="reject" onClick={(e) => (e.stopPropagation(), onStatus('rejected'))}>
+              Dismiss
+            </button>
+            {!replying && !s.reply && (
+              <button className="undo" onClick={(e) => (e.stopPropagation(), setReplying(true))}>
+                Reply
+              </button>
+            )}
+          </>
         )}
         {s.status !== 'pending' && (
           <>
-            <span className={`chip ${s.status}`}>
-              {isEdit ? s.status : 'dismissed'}
-            </span>
+            <span className={`chip ${s.status}`}>{isEdit ? s.status : 'dismissed'}</span>
             <button className="undo" onClick={(e) => (e.stopPropagation(), onStatus('pending'))}>
               undo
             </button>
@@ -131,14 +164,36 @@ function Card({
           onChange={(e) => onNote(e.target.value)}
         />
       )}
+      {s.type === 'comment' && s.status === 'pending' && (replying || s.reply) && (
+        <textarea
+          className="note"
+          name={`reply-${s.id}`}
+          placeholder="Reply (travels back to the LLM)"
+          value={s.reply ?? ''}
+          rows={2}
+          autoFocus={replying}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => onReply(e.target.value)}
+        />
+      )}
     </div>
   )
 }
 
-export default function CorrectionsView({ doc, selected, onSelect, onStatus, onNote }: Props) {
+export default function CorrectionsView({
+  doc,
+  selected,
+  onSelect,
+  onStatus,
+  onNote,
+  onReply,
+  onCreate,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   const [tops, setTops] = useState<Record<string, number>>({})
   const [resizeTick, setResizeTick] = useState(0)
+  const [menu, setMenu] = useState<Menu | null>(null)
 
   const ordered = [...doc.suggestions].sort(
     (a, b) => a.range.from - b.range.from || a.range.to - b.range.to,
@@ -150,8 +205,7 @@ export default function CorrectionsView({ doc, selected, onSelect, onStatus, onN
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Align each card with its anchor, pushing down to avoid overlap. The selected
-  // card wins its exact anchor position; others yield around it.
+  // Align each card with its anchor, pushing down to avoid overlap.
   useLayoutEffect(() => {
     const c = containerRef.current
     if (!c) return
@@ -175,25 +229,151 @@ export default function CorrectionsView({ doc, selected, onSelect, onStatus, onN
     })
   }, [doc, selected, resizeTick, ordered])
 
+  /** Map a DOM selection endpoint to a source offset via data-from / data-ins-at. */
+  const offsetOf = (node: Node, off: number): number | null => {
+    let el: Element | null =
+      node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as Element)
+    while (el && el !== sheetRef.current) {
+      const insAt = el.getAttribute('data-ins-at')
+      if (insAt !== null) return Number(insAt)
+      const fromAttr = el.getAttribute('data-from')
+      if (fromAttr !== null) {
+        const base = Number(fromAttr)
+        let sum = 0
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        let t: Node | null
+        while ((t = walker.nextNode())) {
+          if (t === node) return base + sum + off
+          sum += t.textContent?.length ?? 0
+        }
+        return base + sum
+      }
+      el = el.parentElement
+    }
+    return null
+  }
+
+  const handleMouseUp = (e: React.MouseEvent) => {
+    if ((e.target as Element).closest('.float-menu')) return
+    const sel = window.getSelection()
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      setMenu(null)
+      return
+    }
+    const range = sel.getRangeAt(0)
+    if (!sheetRef.current?.contains(range.commonAncestorContainer)) return
+    const a = offsetOf(range.startContainer, range.startOffset)
+    const b = offsetOf(range.endContainer, range.endOffset)
+    if (a === null || b === null) {
+      setMenu(null)
+      return
+    }
+    const [from, to] = a <= b ? [a, b] : [b, a]
+    if (from === to) {
+      setMenu(null)
+      return
+    }
+    const overlaps = doc.suggestions.some(
+      (s) => Math.max(s.range.from, from) < Math.min(s.range.to, to),
+    )
+    if (overlaps) {
+      setMenu(null)
+      return
+    }
+    const r = range.getBoundingClientRect()
+    const c = containerRef.current!.getBoundingClientRect()
+    setMenu({ from, to, x: r.left + r.width / 2 - c.left, y: r.top - c.top, mode: 'menu', text: '' })
+  }
+
+  const create = (
+    type: Suggestion['type'],
+    range: { from: number; to: number },
+    payload: string,
+  ) => {
+    onCreate({
+      range,
+      type,
+      payload,
+      author: 'user',
+      status: type === 'comment' ? 'pending' : 'accepted',
+    })
+    setMenu(null)
+    window.getSelection()?.removeAllRanges()
+  }
+
+  const submitCompose = () => {
+    if (!menu || !menu.text.trim()) return
+    const text = menu.text
+    if (menu.mode === 'comment') create('comment', { from: menu.from, to: menu.to }, text)
+    if (menu.mode === 'replace') create('substitution', { from: menu.from, to: menu.to }, text)
+    if (menu.mode === 'insert') create('addition', { from: menu.to, to: menu.to }, text)
+  }
+
   return (
-    <div className="corrections" ref={containerRef}>
-      <div className="sheet">
+    <div className="layout corrections" ref={containerRef} onMouseUp={handleMouseUp}>
+      <div className="sheet" ref={sheetRef}>
         <pre className="prose">
-          {segments(doc).map((seg, i) =>
-            seg.suggestion ? (
-              <Anchor
-                key={seg.suggestion.id}
-                s={seg.suggestion}
-                text={seg.text}
-                selected={selected === seg.suggestion.id}
-                onSelect={() => onSelect(seg.suggestion!.id)}
-              />
-            ) : (
-              <Fragment key={`t${i}`}>{seg.text}</Fragment>
-            ),
-          )}
+          {(() => {
+            let acc = 0
+            return segments(doc).map((seg, i) => {
+              const start = acc
+              acc += seg.text.length
+              return seg.suggestion ? (
+                <Anchor
+                  key={seg.suggestion.id}
+                  s={seg.suggestion}
+                  text={seg.text}
+                  start={start}
+                  selected={selected === seg.suggestion.id}
+                  onSelect={() => onSelect(seg.suggestion!.id)}
+                />
+              ) : (
+                <span key={`t${i}`} data-from={start}>
+                  {seg.text}
+                </span>
+              )
+            })
+          })()}
         </pre>
       </div>
+      {menu && menu.mode === 'menu' && (
+        <div className="float-menu" style={{ left: menu.x, top: menu.y }}>
+          <button onClick={() => setMenu({ ...menu, mode: 'comment' })}>Comment</button>
+          <button onClick={() => create('deletion', { from: menu.from, to: menu.to }, '')}>
+            Delete
+          </button>
+          <button onClick={() => setMenu({ ...menu, mode: 'replace' })}>Replace…</button>
+          <button onClick={() => setMenu({ ...menu, mode: 'insert' })}>Insert after…</button>
+        </div>
+      )}
+      {menu && menu.mode !== 'menu' && (
+        <div className="float-menu compose" style={{ left: menu.x, top: menu.y }}>
+          <textarea
+            name="compose"
+            rows={2}
+            autoFocus
+            placeholder={
+              menu.mode === 'comment'
+                ? 'Comment…'
+                : menu.mode === 'replace'
+                  ? 'Replacement text…'
+                  : 'Text to insert…'
+            }
+            value={menu.text}
+            onChange={(e) => setMenu({ ...menu, text: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submitCompose()
+              if (e.key === 'Escape') setMenu(null)
+            }}
+          />
+          <div className="compose-actions">
+            <button className="primary" onClick={submitCompose} disabled={!menu.text.trim()}>
+              Add
+            </button>
+            <button onClick={() => setMenu(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
       <div className="margin">
         {ordered.map((s) => (
           <Card
@@ -204,6 +384,7 @@ export default function CorrectionsView({ doc, selected, onSelect, onStatus, onN
             onSelect={() => onSelect(s.id)}
             onStatus={(status) => onStatus(s.id, status)}
             onNote={(note) => onNote(s.id, note)}
+            onReply={(reply) => onReply(s.id, reply)}
             top={tops[s.id] ?? 0}
           />
         ))}

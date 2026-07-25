@@ -15,7 +15,7 @@ A standalone webapp for reviewing LLM-suggested edits on markdown documents: imp
 
 ## Current Status
 
-- **Phase:** Phase 2 (review UI) built — import, three views, accept/reject with rejection notes, bulk actions, both exports. Open: real-document corpus for Phase 1's done-criterion; Phase 3 (user annotations in-app + companion skill)
+- **Phase:** Phase 2 built; Phase 3.1 (user annotations) done — selection menu creates @user edits/comments, replies on comments. Open: real-document corpus for Phase 1's done-criterion; companion skill (3.2); polish (3.3)
 - **Version:** 0.0.1
 
 ## Project Structure
