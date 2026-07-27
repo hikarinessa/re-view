@@ -131,6 +131,11 @@ function Card({
         )}
         {s.status === 'pending' && !isEdit && (
           <>
+            {!replying && !s.reply && (
+              <button className="accept" onClick={(e) => (e.stopPropagation(), onReply('agree'))}>
+                Agree
+              </button>
+            )}
             <button className="reject" onClick={(e) => (e.stopPropagation(), onStatus('rejected'))}>
               Dismiss
             </button>
