@@ -8,7 +8,7 @@ remembers which ones are safe to delete. Build times have increased 40% since Ma
 ## Plan
 
 1. Tag every shader with its last-referenced date.
-2. Move unreferenced shaders to a {==quarantine folder==}{>>@luz: check with Rob which drive this lives on before we move 100+ files<<}.{>>@llm: "Try to" undermines the commitment<<}
+2. Move unreferenced shaders to a {==quarantine folder==}{>>@luz: check with Rob which drive this lives on before we move 100+ files<<}.
 3. After two sprints, delete anything still quarantined.
 4. Write the tagging script as a build step so the list stays current.
 

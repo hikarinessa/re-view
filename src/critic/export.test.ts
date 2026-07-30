@@ -118,6 +118,26 @@ describe('secondPassExport', () => {
     expect(secondPassExport(doc)).toBe('a day, we {~~ship~>release~~} it')
   })
 
+  it('keeps a user reply when the comment itself is dismissed', () => {
+    const doc = parse('a {--bad --}{>>@llm: hedging<<}day')
+    doc.suggestions[0].status = 'accepted'
+    doc.suggestions[1].status = 'rejected'
+    doc.suggestions[1].reply = 'agree'
+    expect(secondPassExport(doc)).toBe('a {>>@user: agree<<}day')
+  })
+
+  it('drops a dismissed comment with no reply entirely', () => {
+    const doc = parse('a {--bad --}{>>@llm: hedging<<}day')
+    doc.suggestions[0].status = 'accepted'
+    doc.suggestions[1].status = 'rejected'
+    expect(secondPassExport(doc)).toBe('a day')
+  })
+
+  it('round-trips an edit with its adjacent rationale while pending', () => {
+    const input = 'a {--bad --}{>>@llm: hedging<<}day{++ indeed++}{>>@llm: emphasis<<}\n'
+    expect(secondPassExport(parse(input))).toBe(input)
+  })
+
   it('appends a reply as an adjacent @user comment', () => {
     const doc = parse('We think {==the metrics==}{>>@llm: which metrics?<<} agree.')
     doc.suggestions[0].reply = 'the retention ones'

@@ -8,7 +8,7 @@ remembers which ones are safe to delete. Build times have {~~gotten really bad~>
 ## Plan
 
 1. Tag every shader with its last-referenced date.
-2. {--Try to --}Move unreferenced shaders to a quarantine folder.{>>@llm: "Try to" undermines the commitment<<}
+2. {--Try to --}{>>@llm: "Try to" undermines the commitment<<}Move unreferenced shaders to a quarantine folder.
 3. After two sprints, delete anything still quarantined.
 {++4. Write the tagging script as a build step so the list stays current.++}
 

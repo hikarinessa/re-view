@@ -83,7 +83,15 @@ export function secondPassExport(doc: ReviewDoc): string {
     const orig = doc.source.slice(from, to)
 
     if (s.type === 'comment') {
-      if (s.status === 'rejected') continue
+      if (s.status === 'rejected') {
+        // The comment is dismissed, but a user reply always survives into the next pass.
+        const rep = s.reply?.trim()
+        if (rep) {
+          const insert = from === to ? `{>>@user: ${rep}<<}` : `{==${orig}==}{>>@user: ${rep}<<}`
+          ops.push({ pos: from, end: to, insert })
+        }
+        continue
+      }
       const tag = s.author ? `@${s.author}: ` : ''
       const reply = s.reply?.trim() ? `{>>@user: ${s.reply.trim()}<<}` : ''
       const comment = (s.payload ? `{>>${tag}${s.payload}<<}` : '') + reply

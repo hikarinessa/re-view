@@ -95,6 +95,5 @@ Each phase produces a usable milestone. Don't start the next phase until the cur
 - Rich markdown rendering in the Corrections view (currently raw text with decorations)
 - Side-by-side Before/After split view
 - Multi-round history (seeing pass-1 decisions while reviewing pass 2)
-- Pair an edit with its adjacent explanatory comment so one decision resolves both
 - Whitespace tidy on export around rejected additions
 - Caret-based insertion (Insert-after currently anchors to a selection's end)

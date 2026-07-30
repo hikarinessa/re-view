@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { absorbedIds, attachedRationales } from '../critic/pair'
 import { segments } from '../critic/segment'
 import type { ReviewDoc, Suggestion, SuggestionStatus } from '../types'
 
@@ -78,22 +79,56 @@ function Anchor({
   }
 }
 
+function Rationale({ c, onReply }: { c: Suggestion; onReply: (reply: string) => void }) {
+  const [replying, setReplying] = useState(false)
+  return (
+    <div className="rationale" onClick={(e) => e.stopPropagation()}>
+      <span className="rationale-text">
+        @{c.author ?? 'llm'}: {c.payload}
+      </span>
+      {!replying && !c.reply && (
+        <span className="rationale-actions">
+          <button className="undo" onClick={() => onReply('agree')}>
+            Agree
+          </button>
+          <button className="undo" onClick={() => setReplying(true)}>
+            Reply
+          </button>
+        </span>
+      )}
+      {(replying || c.reply) && (
+        <textarea
+          className="note"
+          name={`reply-${c.id}`}
+          placeholder="Reply (travels back to the LLM)"
+          value={c.reply ?? ''}
+          rows={2}
+          autoFocus={replying}
+          onChange={(e) => onReply(e.target.value)}
+        />
+      )}
+    </div>
+  )
+}
+
 function Card({
   s,
   source,
+  rationales,
   selected,
   onSelect,
   onStatus,
   onNote,
-  onReply,
+  onReplyTo,
 }: {
   s: Suggestion
   source: string
+  rationales: Suggestion[]
   selected: boolean
   onSelect: () => void
   onStatus: (status: SuggestionStatus) => void
   onNote: (note: string) => void
-  onReply: (reply: string) => void
+  onReplyTo: (id: string, reply: string) => void
 }) {
   const [replying, setReplying] = useState(false)
   const orig = source.slice(s.range.from, s.range.to)
@@ -132,7 +167,10 @@ function Card({
         {s.status === 'pending' && !isEdit && (
           <>
             {!replying && !s.reply && (
-              <button className="accept" onClick={(e) => (e.stopPropagation(), onReply('agree'))}>
+              <button
+                className="accept"
+                onClick={(e) => (e.stopPropagation(), onReplyTo(s.id, 'agree'))}
+              >
                 Agree
               </button>
             )}
@@ -175,9 +213,12 @@ function Card({
           rows={2}
           autoFocus={replying}
           onClick={(e) => e.stopPropagation()}
-          onChange={(e) => onReply(e.target.value)}
+          onChange={(e) => onReplyTo(s.id, e.target.value)}
         />
       )}
+      {rationales.map((c) => (
+        <Rationale key={c.id} c={c} onReply={(reply) => onReplyTo(c.id, reply)} />
+      ))}
     </div>
   )
 }
@@ -195,9 +236,12 @@ export default function CorrectionsView({
   const sheetRef = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
 
-  const ordered = [...doc.suggestions].sort(
-    (a, b) => a.range.from - b.range.from || a.range.to - b.range.to,
-  )
+  const rationales = attachedRationales(doc)
+  const absorbed = absorbedIds(rationales)
+
+  const ordered = doc.suggestions
+    .filter((s) => !absorbed.has(s.id))
+    .sort((a, b) => a.range.from - b.range.from || a.range.to - b.range.to)
 
   // Keep the selected card visible in the sidebar, whatever triggered the selection.
   useLayoutEffect(() => {
@@ -342,6 +386,7 @@ export default function CorrectionsView({
             return segments(doc).map((seg, i) => {
               const start = acc
               acc += seg.text.length
+              if (seg.suggestion && absorbed.has(seg.suggestion.id)) return null
               return seg.suggestion ? (
                 <Anchor
                   key={seg.suggestion.id}
@@ -405,11 +450,12 @@ export default function CorrectionsView({
             key={s.id}
             s={s}
             source={doc.source}
+            rationales={rationales.get(s.id) ?? []}
             selected={selected === s.id}
             onSelect={() => selectFromCard(s.id)}
             onStatus={(status) => onStatus(s.id, status)}
             onNote={(note) => onNote(s.id, note)}
-            onReply={(reply) => onReply(s.id, reply)}
+            onReplyTo={onReply}
           />
         ))}
       </div>

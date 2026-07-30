@@ -8,6 +8,18 @@ All notable changes to re-view. Follows [Keep a Changelog](https://keepachangelo
 
 ---
 
+## [0.4.0] — 2026-07-30
+
+### Added
+- Rationale pairing: a point comment flush against an edit renders inside that edit's sidebar card, with Agree/Reply on the rationale; deciding the edit consumes the rationale (no orphaned footnotes), undo restores it
+- Agree button on standalone comment cards (one-click "agree" reply) — 0.3.4
+
+### Changed
+- User replies on dismissed comments now survive into the second-pass export as `{>>@user: ...<<}`
+- Softer strikethrough on deletions; sidebar cards grow to content; "Export annotated" button label — 0.3.1–0.3.3
+
+---
+
 ## [0.3.0] — 2026-07-25
 
 Phases 1–3 complete: the two-pass review loop works end to end.

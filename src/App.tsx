@@ -3,8 +3,9 @@ import CorrectionsView from './components/CorrectionsView'
 import ImportScreen from './components/ImportScreen'
 import PlainView from './components/PlainView'
 import { cleanExport, secondPassExport } from './critic/export'
+import { attachedRationales } from './critic/pair'
 import { parse } from './critic/parse'
-import type { ParseWarning, ReviewDoc, SuggestionStatus } from './types'
+import type { ParseWarning, ReviewDoc, Suggestion, SuggestionStatus } from './types'
 
 type View = 'before' | 'corrections' | 'after'
 
@@ -95,14 +96,43 @@ export default function App() {
       },
     })
 
+  const rationales = attachedRationales(doc)
+  const parentOf = new Map<string, Suggestion>()
+  for (const [editId, chain] of rationales) {
+    const edit = doc.suggestions.find((s) => s.id === editId)
+    if (edit) for (const c of chain) parentOf.set(c.id, edit)
+  }
+
+  // Deciding an edit also settles its attached rationale: consumed (dismissed) on
+  // accept or reject, restored on undo. Replies on the rationale survive regardless.
+  const setStatus = (id: string, status: SuggestionStatus) => {
+    const attached = rationales.get(id)
+    const rationaleStatus: SuggestionStatus = status === 'pending' ? 'pending' : 'rejected'
+    setLoaded({
+      ...loaded,
+      doc: {
+        ...doc,
+        suggestions: doc.suggestions.map((s) => {
+          if (s.id === id) return { ...s, status }
+          if (attached?.some((c) => c.id === s.id)) return { ...s, status: rationaleStatus }
+          return s
+        }),
+      },
+    })
+  }
+
   const bulk = (status: SuggestionStatus) =>
     setLoaded({
       ...loaded,
       doc: {
         ...doc,
-        suggestions: doc.suggestions.map((s) =>
-          s.type !== 'comment' && s.status === 'pending' ? { ...s, status } : s,
-        ),
+        suggestions: doc.suggestions.map((s) => {
+          if (s.type !== 'comment' && s.status === 'pending') return { ...s, status }
+          const parent = parentOf.get(s.id)
+          if (parent && parent.status === 'pending' && s.status === 'pending')
+            return { ...s, status: 'rejected' as const }
+          return s
+        }),
       },
     })
 
@@ -122,7 +152,7 @@ export default function App() {
 
   const edits = doc.suggestions.filter((s) => s.type !== 'comment')
   const decided = edits.filter((s) => s.status !== 'pending')
-  const comments = doc.suggestions.length - edits.length
+  const comments = doc.suggestions.length - edits.length - parentOf.size
 
   return (
     <div className="app">
@@ -202,7 +232,7 @@ export default function App() {
             doc={doc}
             selected={selected}
             onSelect={(id) => setSelected(id === selected ? null : id)}
-            onStatus={(id, status) => patch(id, { status })}
+            onStatus={setStatus}
             onNote={(id, note) => patch(id, { note })}
             onReply={(id, reply) => patch(id, { reply })}
             onCreate={addSuggestion}
