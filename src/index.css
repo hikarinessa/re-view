@@ -357,6 +357,30 @@ ins.anno.status-rejected {
 
 /* ---------- margin cards ---------- */
 
+.sidebar-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+.sidebar-tools button {
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 12px;
+  padding: 0;
+}
+.sidebar-tools button:disabled {
+  color: var(--muted);
+  text-decoration: none;
+}
+.all-done {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 0;
+}
+
 .kbd-hint {
   color: var(--muted);
   font-size: 11px;

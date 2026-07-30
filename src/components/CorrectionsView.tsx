@@ -235,13 +235,19 @@ export default function CorrectionsView({
   const containerRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
+  const [hideDecided, setHideDecided] = useState(false)
 
   const rationales = attachedRationales(doc)
   const absorbed = absorbedIds(rationales)
 
-  const ordered = doc.suggestions
+  const all = doc.suggestions
     .filter((s) => !absorbed.has(s.id))
     .sort((a, b) => a.range.from - b.range.from || a.range.to - b.range.to)
+  const decidedCount = all.filter((s) => s.status !== 'pending').length
+  // The selected card stays visible even when decided, so undo is always reachable.
+  const ordered = hideDecided
+    ? all.filter((s) => s.status === 'pending' || s.id === selected)
+    : all
 
   // Keep the selected card visible in the sidebar, whatever triggered the selection.
   useLayoutEffect(() => {
@@ -444,7 +450,19 @@ export default function CorrectionsView({
         </div>
       )}
       <div className="margin">
+        <div className="sidebar-tools">
+          <button
+            className="undo"
+            disabled={decidedCount === 0}
+            onClick={() => setHideDecided((h) => !h)}
+          >
+            {hideDecided ? `Show decided (${decidedCount})` : `Hide decided (${decidedCount})`}
+          </button>
+        </div>
         <div className="kbd-hint">j/k navigate · a accept · x reject/dismiss · u undo</div>
+        {hideDecided && ordered.length === 0 && (
+          <div className="all-done">Nothing left to answer.</div>
+        )}
         {ordered.map((s) => (
           <Card
             key={s.id}
