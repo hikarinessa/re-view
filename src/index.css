@@ -490,17 +490,9 @@ ins.anno.status-rejected {
   color: #6f6759;
   font-style: italic;
 }
-.rationale-actions {
-  margin-left: 6px;
-  white-space: nowrap;
-}
-.rationale-actions button {
-  border: none;
-  background: none;
+.rationale-reply {
   color: var(--muted);
-  text-decoration: underline;
-  font-size: 11px;
-  padding: 0 3px;
+  margin-top: 3px;
 }
 
 .card .note {

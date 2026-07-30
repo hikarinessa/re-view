@@ -79,34 +79,15 @@ function Anchor({
   }
 }
 
-function Rationale({ c, onReply }: { c: Suggestion; onReply: (reply: string) => void }) {
-  const [replying, setReplying] = useState(false)
+/* Display-only: accepting the edit is tacit agreement, and rejecting it offers the
+ * note field as the reply channel. A pre-existing reply still shows and exports. */
+function Rationale({ c }: { c: Suggestion }) {
   return (
-    <div className="rationale" onClick={(e) => e.stopPropagation()}>
+    <div className="rationale">
       <span className="rationale-text">
         @{c.author ?? 'llm'}: {c.payload}
       </span>
-      {!replying && !c.reply && (
-        <span className="rationale-actions">
-          <button className="undo" onClick={() => onReply('agree')}>
-            Agree
-          </button>
-          <button className="undo" onClick={() => setReplying(true)}>
-            Reply
-          </button>
-        </span>
-      )}
-      {(replying || c.reply) && (
-        <textarea
-          className="note"
-          name={`reply-${c.id}`}
-          placeholder="Reply (travels back to the LLM)"
-          value={c.reply ?? ''}
-          rows={2}
-          autoFocus={replying}
-          onChange={(e) => onReply(e.target.value)}
-        />
-      )}
+      {c.reply?.trim() && <div className="rationale-reply">@user: {c.reply.trim()}</div>}
     </div>
   )
 }
@@ -217,7 +198,7 @@ function Card({
         />
       )}
       {rationales.map((c) => (
-        <Rationale key={c.id} c={c} onReply={(reply) => onReplyTo(c.id, reply)} />
+        <Rationale key={c.id} c={c} />
       ))}
     </div>
   )
